@@ -122,6 +122,30 @@
       </div>
 
       <div class="campo">
+        <label for="presentacion">Presentación (optativa)</label>
+        @if($hayPresentacion)
+          @if($proyecto->presentacionUrl())
+          <div class="pry-actual">
+            <span class="etq no">PRES</span>
+            <a href="{{ $proyecto->presentacionUrl() }}" target="_blank" rel="noopener">{{ $proyecto->presentacion_nombre ?: 'Ver presentación' }}</a>
+            @unless($lectura)
+            <label style="display:flex;align-items:center;gap:6px;font-weight:400;margin:0">
+              <input type="checkbox" name="presentacion_quitar" value="1" style="width:auto"> Quitar la presentación
+            </label>
+            @endunless
+          </div>
+          @endif
+          @unless($lectura)
+          <input id="presentacion" name="presentacion" type="file" accept=".pdf,.ppt,.pptx" style="padding:8px 0;background:none;border:0">
+          <div class="ayuda">PDF, PPT o PPTX, hasta 20 MB. Se muestra como botón <strong>Presentación</strong>. {{ $proyecto->presentacion ? 'Si subís otra, reemplaza a la actual.' : '' }}</div>
+          @endunless
+        @else
+        <div class="errores" style="margin:0">Para cargar la presentación por separado falta importar
+          <code>agregar_presentacion_proyectos.sql</code> en phpMyAdmin. (También podés subir un <code>.ppt</code> o <code>.pptx</code> en Archivos del proyecto.)</div>
+        @endif
+      </div>
+
+      <div class="campo">
         <label for="archivos">Archivos del proyecto</label>
         @if($proyecto->exists && $proyecto->archivos->isNotEmpty())
         <ul class="pry-archivos">
@@ -142,8 +166,7 @@
         <input id="archivos" name="archivos[]" type="file" multiple
           accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.jpg,.jpeg,.png,.webp,.zip,.mp4"
           style="padding:8px 0;background:none;border:0">
-        <div class="ayuda">Podés elegir varios a la vez: documento escrito, presentación, planilla, fotos… Hasta 20 MB cada
-          uno (el hosting puede limitar a menos).</div>
+        <div class="ayuda">El primer PDF se muestra como botón <strong>Documento</strong> y el resto en <em>Otros archivos</em>. Podés elegir varios a la vez (planilla, fotos, etc.), hasta 20 MB cada uno.</div>
         @endunless
       </div>
 

@@ -502,6 +502,23 @@
     .btn-doc:hover {
       border-color: var(--turquesa)
     }
+
+    .btn-pres {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      text-decoration: none;
+      color: var(--azul);
+      background: var(--azul-suave);
+      border: 1px solid color-mix(in srgb, var(--azul) 30%, transparent);
+      border-radius: 999px;
+      padding: 11px 20px;
+    }
+
+    .btn-pres:hover {
+      border-color: var(--azul)
+    }
   </style>
 </head>
 
@@ -580,19 +597,23 @@
         </ul>
         @endif
 
-        @php($doc = $p->archivos->first(fn ($a) => strtolower(pathinfo($a->nombre_original, PATHINFO_EXTENSION)) === 'pdf') ?? $p->archivos->first())
-        @php($otros = $p->archivos->reject(fn ($a) => $doc && $a->id === $doc->id))
-        @if($doc || $p->sitio_web)
+        @php($doc = $p->documentacionArchivo())
+        @php($pres = $p->presentacionMostrar())
+        @php($otros = $p->archivos->reject(fn ($a) => ($doc && $a->id === $doc->id) || ($pres && $pres['archivo_id'] === $a->id)))
+        @if($doc || $pres || $p->sitio_web)
         <div class="botones">
           @if($doc)
-          <a class="btn-doc" href="{{ $doc->url() }}" target="_blank" rel="noopener">📄 Documentación</a>
+          <a class="btn-doc" href="{{ $doc->url() }}" target="_blank" rel="noopener">📄 Documento</a>
+          @endif
+          @if($pres)
+          <a class="btn-pres" href="{{ $pres['url'] }}" target="_blank" rel="noopener">📊 Presentación</a>
           @endif
           @if($p->sitio_web)
           <a class="btn-web" href="{{ $p->sitio_web }}" target="_blank" rel="noopener noreferrer">Sitio web ↗</a>
           @endif
         </div>
-        @else
-        <p class="sin-archivos">Este proyecto todavía no tiene documentación ni sitio web cargados.</p>
+        @elseif($otros->isEmpty())
+        <p class="sin-archivos">Este proyecto todavía no tiene documentación, presentación ni sitio web cargados.</p>
         @endif
 
         @if($otros->isNotEmpty())

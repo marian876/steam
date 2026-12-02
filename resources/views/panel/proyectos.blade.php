@@ -105,7 +105,7 @@
           @if($hayIntegrantes)
           <td style="font-family:var(--mono)">{{ $p->integrantes_count }}</td>
           @endif
-          <td style="font-family:var(--mono)">{{ $p->archivos_count }}</td>
+          <td style="font-family:var(--mono)">{{ $p->archivos_count }}@if($p->presentacionMostrar()) <span class="etq" title="Tiene presentación cargada">Pres.</span>@endif</td>
           <td>
             @if($lectura)
             <span class="est-ini {{ $p->activo ? 'est-a' : 'est-d' }}" title="Solo lectura">{{ $p->activo ? 'A' : 'D' }}</span>

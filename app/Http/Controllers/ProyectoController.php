@@ -25,8 +25,9 @@ class ProyectoController extends Controller
             'hayTabla' => $hayTabla,
             'hayIntegrantes' => Schema::hasTable('proyecto_integrantes'),
             'hayCiencap' => $hayTabla && Schema::hasColumn('proyectos', 'ciencap'),
+            'hayPresentacion' => $hayTabla && Schema::hasColumn('proyectos', 'presentacion'),
             'proyectos' => $hayTabla
-                ? Proyecto::with('grupo')->withCount(Schema::hasTable('proyecto_integrantes') ? ['archivos', 'integrantes'] : ['archivos'])->get()
+                ? Proyecto::with(['grupo', 'archivos'])->withCount(Schema::hasTable('proyecto_integrantes') ? ['archivos', 'integrantes'] : ['archivos'])->get()
                     ->sortBy(fn ($p) => [-$p->grupo->anio, $p->grupo->nombre()])->values()
                 : collect(),
         ]);
@@ -43,6 +44,7 @@ class ProyectoController extends Controller
             'integrantes' => [],
             'hayIntegrantes' => Schema::hasTable('proyecto_integrantes'),
             'hayCiencap' => Schema::hasColumn('proyectos', 'ciencap'),
+            'hayPresentacion' => Schema::hasColumn('proyectos', 'presentacion'),
         ]);
     }
 
@@ -54,7 +56,7 @@ class ProyectoController extends Controller
         $this->guardarArchivos($request, $proyecto);
         $this->guardarIntegrantes($request, $proyecto);
 
-        return redirect('/panel/proyectos')->with('aviso', 'Proyecto '.$proyecto->empresa.' cargado.'.$this->avisoIntegrantes($request));
+        return redirect('/panel/proyectos')->with('aviso', 'Proyecto '.$proyecto->empresa.' cargado.'.$this->avisoIntegrantes($request).$this->avisoPresentacion($request));
     }
 
     public function editar(Proyecto $proyecto)
@@ -71,6 +73,7 @@ class ProyectoController extends Controller
                 : [],
             'hayIntegrantes' => $hayIntegrantes,
             'hayCiencap' => Schema::hasColumn('proyectos', 'ciencap'),
+            'hayPresentacion' => Schema::hasColumn('proyectos', 'presentacion'),
         ]);
     }
 
@@ -93,11 +96,17 @@ class ProyectoController extends Controller
             $proyecto->logo = null;
             $proyecto->save();
         }
+        if (Schema::hasColumn('proyectos', 'presentacion') && $request->boolean('presentacion_quitar') && $proyecto->presentacion) {
+            File::delete($proyecto->carpeta().'/'.$proyecto->presentacion);
+            $proyecto->presentacion = null;
+            $proyecto->presentacion_nombre = null;
+            $proyecto->save();
+        }
 
         $this->guardarArchivos($request, $proyecto);
         $this->guardarIntegrantes($request, $proyecto);
 
-        return redirect('/panel/proyectos')->with('aviso', 'Proyecto '.$proyecto->empresa.' actualizado.'.$this->avisoIntegrantes($request));
+        return redirect('/panel/proyectos')->with('aviso', 'Proyecto '.$proyecto->empresa.' actualizado.'.$this->avisoIntegrantes($request).$this->avisoPresentacion($request));
     }
 
     public function toggleActivo(Proyecto $proyecto)
@@ -139,6 +148,7 @@ class ProyectoController extends Controller
             'sitio_web' => ['nullable', 'url:http,https', 'max:500'],
             'logros' => ['nullable', 'string', 'max:2000'],
             'logo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'presentacion' => ['nullable', 'file', 'mimes:pdf,ppt,pptx', 'max:20480'],
             'integrantes' => ['nullable', 'array', 'max:30'],
             'integrantes.*' => ['string', 'max:150'],
             'archivos' => ['nullable', 'array'],
@@ -149,11 +159,13 @@ class ProyectoController extends Controller
             'sitio_web.url' => 'El sitio web tiene que ser un enlace completo (https://…).',
             'logo.image' => 'El logo tiene que ser una imagen (JPG, PNG o WebP).',
             'logo.max' => 'El logo no puede pasar de 2 MB.',
+            'presentacion.mimes' => 'La presentación tiene que ser PDF, PPT o PPTX.',
+            'presentacion.max' => 'La presentación no puede pasar de 20 MB.',
             'archivos.*.mimes' => 'Tipo de archivo no permitido. Se aceptan PDF, Word, PowerPoint, Excel, imágenes, ZIP y MP4.',
             'archivos.*.max' => 'Cada archivo puede pesar hasta 20 MB.',
         ]);
 
-        unset($datos['logo'], $datos['archivos'], $datos['integrantes']);
+        unset($datos['logo'], $datos['presentacion'], $datos['archivos'], $datos['integrantes']);
         $datos['activo'] = $request->boolean('activo');
 
         // Ciencap y logros solo se guardan si ya se importó agregar_ciencap_logros.sql.
@@ -177,6 +189,16 @@ class ProyectoController extends Controller
                 File::delete($carpeta.'/'.$proyecto->logo);
             }
             $proyecto->logo = $this->mover($request->file('logo'), $carpeta, 'logo');
+            $proyecto->save();
+        }
+
+        if ($request->hasFile('presentacion') && Schema::hasColumn('proyectos', 'presentacion')) {
+            if ($proyecto->presentacion) {
+                File::delete($carpeta.'/'.$proyecto->presentacion);
+            }
+            $subido = $request->file('presentacion');
+            $proyecto->presentacion = $this->mover($subido, $carpeta, 'presentacion');
+            $proyecto->presentacion_nombre = $subido->getClientOriginalName();
             $proyecto->save();
         }
 
@@ -239,6 +261,16 @@ class ProyectoController extends Controller
     {
         if (! Schema::hasTable('proyecto_integrantes') && array_filter((array) $request->input('integrantes', []))) {
             return ' ATENCIÓN: los integrantes NO se guardaron porque falta importar crear_proyecto_integrantes.sql en phpMyAdmin.';
+        }
+
+        return '';
+    }
+
+    /** Si se subió una presentación pero falta la columna, se avisa en vez de perderla en silencio. */
+    private function avisoPresentacion(Request $request): string
+    {
+        if (! Schema::hasColumn('proyectos', 'presentacion') && $request->hasFile('presentacion')) {
+            return ' ATENCIÓN: la presentación NO se guardó porque falta importar agregar_presentacion_proyectos.sql en phpMyAdmin.';
         }
 
         return '';

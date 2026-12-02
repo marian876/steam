@@ -51,6 +51,45 @@ class Proyecto extends Model
         return $this->logo ? $this->urlCarpeta().'/'.rawurlencode($this->logo) : null;
     }
 
+    public function presentacionUrl(): ?string
+    {
+        return $this->presentacion ? $this->urlCarpeta().'/'.rawurlencode($this->presentacion) : null;
+    }
+
+    /** Devuelve la presentación cargada (campo propio o primer .ppt/.pptx en archivos). */
+    public function presentacionMostrar(): ?array
+    {
+        if ($url = $this->presentacionUrl()) {
+            return [
+                'url' => $url,
+                'nombre' => $this->presentacion_nombre ?: 'Presentación',
+                'archivo_id' => null,
+            ];
+        }
+
+        $archivo = $this->archivos->first(fn (ProyectoArchivo $a) => $this->esArchivoPresentacion($a));
+
+        return $archivo ? [
+            'url' => $archivo->url(),
+            'nombre' => $archivo->nombre_original,
+            'archivo_id' => $archivo->id,
+        ] : null;
+    }
+
+    /** Devuelve el archivo principal de documentación (prioriza PDF y excluye presentaciones .ppt/.pptx). */
+    public function documentacionArchivo(): ?ProyectoArchivo
+    {
+        $noPresentaciones = $this->archivos->reject(fn (ProyectoArchivo $a) => $this->esArchivoPresentacion($a));
+
+        return $noPresentaciones->first(fn (ProyectoArchivo $a) => strtolower(pathinfo($a->nombre_original, PATHINFO_EXTENSION)) === 'pdf')
+            ?? $noPresentaciones->first();
+    }
+
+    private function esArchivoPresentacion(ProyectoArchivo $archivo): bool
+    {
+        return in_array(strtolower(pathinfo($archivo->nombre_original, PATHINFO_EXTENSION)), ['ppt', 'pptx'], true);
+    }
+
     /** Un proyecto de un grupo inactivo es de solo lectura. */
     public function soloLectura(): bool
     {
