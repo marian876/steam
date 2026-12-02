@@ -82,3 +82,17 @@ php artisan optimize:clear
 php artisan config:cache
 ```
 Si cambiaste el frontend, recompila local (`npm run build`) y sube la carpeta `build/`.
+
+---
+
+## Marketing STEAM 3° BATAN (etapas, encuesta y P2P)
+
+1. En phpMyAdmin, importá `database/instalacion/actualizar_marketing_steam_2026.sql`
+   (o por SSH: `php artisan migrate --force`). Se puede importar más de una vez.
+2. Subí estos archivos (no todos están en git):
+   - `storage/app/private/materiales-modulos/marketing/` con las plantillas de cada etapa
+     y la guía de la profe (`STEAM_Guidelines_Marketing_3rd_BATAN.pdf`).
+   - `storage/app/plantillas/P2P_Design_Evolution_Book.pdf`, el formulario P2P para imprimir.
+3. El SQL crea las tareas 2027 solo si ya existen los grupos 2027 de 3° BATAN A y B.
+   Si no, creá los grupos y después usá **Panel › Marketing STEAM › Crear las 9 etapas**.
+4. Revisá las fechas marcadas «a confirmar» en la misma página y cambialas por curso.

@@ -5,11 +5,13 @@ namespace App\Http\Controllers;
 use App\Models\Grupo;
 use App\Models\User;
 use App\Support\ConfiguracionAula;
+use App\Support\MarketingSteam;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
@@ -96,6 +98,12 @@ class AulaController extends Controller
                 return $grupo && ($modalidades->get($curso) ?? ConfiguracionAula::admiteParciales());
             })->values();
         }
+        $plazosLista = $plazos ? $plazos->get() : collect();
+        if (! $user->esDocente()) {
+            // Las etapas de Marketing STEAM ya aparecen como tareas: no repetir su plazo del curso.
+            $claves = $listaTareas->filter(fn ($t) => $t->vence_en)->map(fn ($t) => $t->materia.'|'.$t->titulo.'|'.substr($t->vence_en, 0, 10));
+            $plazosLista = $plazosLista->reject(fn ($p) => $claves->contains($p->materia.'|'.$p->etapa.'|'.substr($p->vence_en, 0, 10)))->values();
+        }
         $entregasGrupo = DB::table('aula_entregas')->join('users', 'users.id', '=', 'aula_entregas.alumno_id')
             ->whereIn('tarea_id', $listaTareas->pluck('id'))->orderByDesc('aula_entregas.id')
             ->select('aula_entregas.*', 'users.name as alumno_nombre', 'users.apellido as alumno_apellido')->get()->groupBy('tarea_id');
@@ -110,7 +118,7 @@ class AulaController extends Controller
             'grupos' => $user->esDocente() ? Grupo::ordenados()->get() : collect(),
             'usuarios' => $user->esDocente() ? User::where('rol', User::ROL_ALUMNO)->orderBy('name')->get() : collect(),
             'mes' => Carbon::createFromFormat('!Y-m', $mes, 'America/Asuncion'),
-            'plazos' => $plazos ? $plazos->get() : collect(),
+            'plazos' => $plazosLista,
             'hayPlazos' => $hayPlazos,
             'vistaAlumno' => $vistaAlumno,
             'alumnoVista' => $vistaAlumno ? $user : null,
@@ -257,7 +265,32 @@ class AulaController extends Controller
         $entregas = DB::table('aula_entregas')->join('users', 'users.id', '=', 'aula_entregas.alumno_id')->where('tarea_id', $tarea)->orderByDesc('aula_entregas.id')->select('aula_entregas.*', 'users.name as alumno_nombre', 'users.apellido as alumno_apellido')->get();
         $devoluciones = DB::table('aula_devoluciones')->join('users', 'users.id', '=', 'aula_devoluciones.docente_id')->whereIn('entrega_id', $entregas->pluck('id'))->orderBy('aula_devoluciones.id')->select('aula_devoluciones.*', 'users.name as docente_nombre', 'users.apellido as docente_apellido')->get()->groupBy('entrega_id');
 
-        return view('aula.tarea', compact('actividad', 'entregas', 'devoluciones', 'alumnoVista'));
+        // Marketing STEAM: archivos de la etapa, fotos de las entregas físicas y estado de la encuesta.
+        $tipo = $actividad->tipo ?? MarketingSteam::TIPO_ARCHIVO;
+        $etapa = $actividad->etapa ?? null;
+        $archivosEtapa = $etapa && Schema::hasColumn('archivos_modulos', 'etapa')
+            ? DB::table('archivos_modulos')->where('modulo', Str::slug($actividad->materia))->where('etapa', $etapa)->where('activo', true)->orderBy('id')->get()
+            : collect();
+        $fotos = Schema::hasTable('aula_entrega_archivos')
+            ? DB::table('aula_entrega_archivos')->whereIn('entrega_id', $entregas->pluck('id'))->orderBy('id')->get()->groupBy('entrega_id')
+            : collect();
+        $pasoActual = $this->pasoActual($actividad);
+        $puedeEntregar = $pasoActual === null
+            ? ($entregas->isEmpty() || $actividad->permite_nueva_entrega)
+            : (! $entregas->contains('paso', $pasoActual) || $actividad->permite_nueva_entrega);
+        $aprobador = ! empty($actividad->cuestionario_aprobado_por) ? User::find($actividad->cuestionario_aprobado_por) : null;
+
+        return view('aula.tarea', compact('actividad', 'entregas', 'devoluciones', 'alumnoVista', 'tipo', 'archivosEtapa', 'fotos', 'pasoActual', 'puedeEntregar', 'aprobador'));
+    }
+
+    /** Paso que corresponde entregar en una tarea de encuesta (null si la tarea no tiene pasos). */
+    private function pasoActual(object $tarea): ?string
+    {
+        if (($tarea->tipo ?? null) !== MarketingSteam::TIPO_ENCUESTA) {
+            return null;
+        }
+
+        return empty($tarea->cuestionario_aprobado_en) ? 'cuestionario' : 'informe';
     }
 
     public function entregar(Request $request, int $tarea)
@@ -267,36 +300,106 @@ class AulaController extends Controller
         abort_unless($request->user()->esAlumno(), 403);
         $this->acceder($request, $actividad);
         abort_unless(Grupo::where('id', $actividad->grupo_id)->where('activo', true)->exists(), 403);
-        $datos = $request->validate([
+        $fisica = ($actividad->tipo ?? null) === MarketingSteam::TIPO_FISICA;
+        $datos = $request->validate($fisica ? [
+            'fotos' => ['required', 'array', 'min:3', 'max:10'],
+            'fotos.*' => ['required', 'file', 'mimes:jpg,jpeg,png,webp', 'extensions:jpg,jpeg,png,webp', 'max:10240'],
+            'mejoras_aplicadas' => ['required', 'string', 'max:5000'],
+            'comentario' => ['nullable', 'string', 'max:5000'],
+        ] : [
             'archivo' => ['required', 'file', 'mimes:pdf,docx,xlsx,pptx,png,jpg,jpeg', 'extensions:pdf,docx,xlsx,pptx,png,jpg,jpeg', 'max:20480'],
             'comentario' => ['nullable', 'string', 'max:5000'],
+        ], [
+            'fotos.required' => 'Subí al menos 3 fotos del packaging: frente, dorso y etiqueta.',
+            'fotos.min' => 'Subí al menos 3 fotos del packaging: frente, dorso y etiqueta.',
+            'mejoras_aplicadas.required' => 'Escribí las mejoras aplicadas o el material usado, una línea por cada una.',
         ]);
-        $archivo = null;
+        $guardados = [];
         try {
-            DB::transaction(function () use ($request, $tarea, $datos, &$archivo) {
+            DB::transaction(function () use ($request, $tarea, $datos, $fisica, &$guardados) {
                 $bloqueada = DB::table('aula_tareas')->where('id', $tarea)->lockForUpdate()->first();
                 abort_unless($bloqueada, 404);
                 abort_unless(ConfiguracionAula::permiteTarea($bloqueada), 404);
-                if (DB::table('aula_entregas')->where('tarea_id', $tarea)->exists() && ! $bloqueada->permite_nueva_entrega) {
-                    throw ValidationException::withMessages(['archivo' => 'Este grupo ya entregó un archivo para esta tarea.']);
+                $paso = $this->pasoActual($bloqueada);
+                $previas = DB::table('aula_entregas')->where('tarea_id', $tarea);
+                if ($paso) {
+                    $previas->where('paso', $paso);
                 }
-                $archivo = $request->file('archivo')->store('entregas', 'local');
-                abort_unless($archivo, 500);
-                DB::table('aula_entregas')->insert([
+                if ($previas->exists() && ! $bloqueada->permite_nueva_entrega) {
+                    throw ValidationException::withMessages([$fisica ? 'fotos' : 'archivo' => $paso === 'cuestionario'
+                        ? 'El cuestionario ya fue entregado y espera la aprobación del docente.'
+                        : 'Este grupo ya entregó un archivo para esta tarea.']);
+                }
+                $archivos = $fisica ? array_values($request->file('fotos')) : [$request->file('archivo')];
+                foreach ($archivos as $subido) {
+                    $ruta = $subido->store('entregas', 'local');
+                    abort_unless($ruta, 500);
+                    $guardados[] = ['archivo' => $ruta, 'nombre_original' => basename($subido->getClientOriginalName())];
+                }
+                $fila = [
                     'tarea_id' => $tarea, 'alumno_id' => $request->user()->id,
-                    'archivo' => $archivo, 'nombre_original' => basename($request->file('archivo')->getClientOriginalName()),
+                    'archivo' => $guardados[0]['archivo'], 'nombre_original' => $guardados[0]['nombre_original'],
                     'comentario' => $datos['comentario'] ?? null, 'created_at' => now(), 'updated_at' => now(),
-                ]);
+                ];
+                if ($paso) {
+                    $fila['paso'] = $paso;
+                }
+                if ($fisica) {
+                    $fila['mejoras_aplicadas'] = $datos['mejoras_aplicadas'];
+                }
+                $entregaId = DB::table('aula_entregas')->insertGetId($fila);
+                foreach (array_slice($guardados, 1) as $extra) {
+                    DB::table('aula_entrega_archivos')->insert($extra + ['entrega_id' => $entregaId, 'created_at' => now(), 'updated_at' => now()]);
+                }
                 DB::table('aula_tareas')->where('id', $tarea)->update(['permite_nueva_entrega' => false, 'updated_at' => now()]);
             });
         } catch (\Throwable $error) {
-            if ($archivo) {
-                Storage::disk('local')->delete($archivo);
+            foreach ($guardados as $g) {
+                Storage::disk('local')->delete($g['archivo']);
             }
             throw $error;
         }
 
-        return back()->with('aviso', 'Entrega del grupo guardada.');
+        return back()->with('aviso', $this->pasoActual($actividad) === 'cuestionario'
+            ? 'Cuestionario entregado. No lo envíen hasta que el docente lo apruebe.'
+            : 'Entrega del grupo guardada.');
+    }
+
+    /** Aprueba el cuestionario de la encuesta y habilita el paso del informe. */
+    public function aprobarCuestionario(Request $request, int $tarea)
+    {
+        $this->docente($request);
+        DB::transaction(function () use ($request, $tarea) {
+            $actividad = DB::table('aula_tareas')->where('id', $tarea)->lockForUpdate()->first();
+            abort_unless($actividad && ($actividad->tipo ?? null) === MarketingSteam::TIPO_ENCUESTA, 404);
+            abort_unless(DB::table('aula_entregas')->where('tarea_id', $tarea)->where('paso', 'cuestionario')->exists(), 422, 'El grupo todavía no entregó el cuestionario.');
+            DB::table('aula_tareas')->where('id', $tarea)->update([
+                'cuestionario_aprobado_en' => now(), 'cuestionario_aprobado_por' => $request->user()->id,
+                'permite_nueva_entrega' => false, 'updated_at' => now(),
+            ]);
+        });
+
+        return back()->with('aviso', 'Cuestionario aprobado. El grupo ya puede distribuir la encuesta y entregar el informe.');
+    }
+
+    /** Muestra una foto de una entrega (la principal o una adicional) dentro de la página. */
+    public function verFoto(Request $request, int $entrega, ?int $foto = null)
+    {
+        $item = DB::table('aula_entregas')->where('id', $entrega)->first();
+        abort_unless($item, 404);
+        $tarea = DB::table('aula_tareas')->where('id', $item->tarea_id)->first();
+        abort_unless($tarea, 404);
+        $this->acceder($request, $tarea);
+        if ($foto) {
+            $extra = DB::table('aula_entrega_archivos')->where('id', $foto)->where('entrega_id', $entrega)->first();
+            abort_unless($extra, 404);
+            $ruta = $extra->archivo;
+        } else {
+            $ruta = $item->archivo;
+        }
+        abort_unless(preg_match('/\.(jpe?g|png|webp)$/i', $ruta) && Storage::disk('local')->exists($ruta), 404);
+
+        return Storage::disk('local')->response($ruta);
     }
 
     public function reabrir(Request $request, int $tarea)

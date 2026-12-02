@@ -1,2 +1,7 @@
 *
 !.gitignore
+!materiales-modulos/
+materiales-modulos/*
+!materiales-modulos/marketing/
+materiales-modulos/marketing/*
+!materiales-modulos/marketing/Stage*

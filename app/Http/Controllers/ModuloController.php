@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\MarketingSteam;
 use App\Support\PromptsSitioWeb;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 
 class ModuloController extends Controller
 {
@@ -50,15 +52,20 @@ class ModuloController extends Controller
         abort_unless(Schema::hasTable('archivos_modulos'), 503, 'Falta importar el SQL de módulos.');
         $datos = $request->validate([
             'titulo' => ['required', 'string', 'max:180'],
+            'etapa' => ['nullable', 'string', Rule::in(array_keys(MarketingSteam::etapas()))],
             'archivo' => ['required', 'file', 'mimes:pdf,doc,docx,xls,xlsx,ppt,pptx,png,jpg,jpeg,webp', 'extensions:pdf,doc,docx,xls,xlsx,ppt,pptx,png,jpg,jpeg,webp', 'max:20480'],
         ]);
         $archivo = $request->file('archivo')->store('materiales-modulos', 'local');
         abort_unless($archivo, 500);
-        DB::table('archivos_modulos')->insert([
+        $fila = [
             'modulo' => $pagina, 'titulo' => $datos['titulo'], 'archivo' => $archivo,
             'nombre_original' => basename($request->file('archivo')->getClientOriginalName()),
             'activo' => true, 'user_id' => $request->user()->id, 'created_at' => now(), 'updated_at' => now(),
-        ]);
+        ];
+        if (Schema::hasColumn('archivos_modulos', 'etapa')) {
+            $fila['etapa'] = $pagina === MarketingSteam::MODULO ? ($datos['etapa'] ?? null) : null;
+        }
+        DB::table('archivos_modulos')->insert($fila);
 
         return back()->with('aviso', 'Archivo agregado a la guía.');
     }

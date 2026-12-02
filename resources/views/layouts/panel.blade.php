@@ -923,6 +923,7 @@
       <div class="pnl-grupo-tit">Materias</div>
       <a class="pnl-item" href="/panel/modulos/contabilidad"><span>Contabilidad</span></a>
       <a class="pnl-item" href="/panel/modulos/marketing"><span>Marketing</span></a>
+      <a class="pnl-item" href="/panel/marketing-steam"><span>Marketing STEAM · etapas y P2P</span></a>
       <a class="pnl-item" href="/panel/modulos/business-administration"><span>Business Administration</span></a>
       <a class="pnl-item" href="/panel/modulos/economics"><span>Economics</span></a>
       @if($u->esAdmin())

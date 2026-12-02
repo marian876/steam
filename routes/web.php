@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AulaController;
+use App\Http\Controllers\MarketingSteamController;
 use App\Http\Controllers\Auth\RegistroController;
 use App\Http\Controllers\Auth\SesionController;
 use App\Http\Controllers\EjemploController;
@@ -172,6 +173,8 @@ Route::middleware(['auth', CuentaActiva::class])->prefix('aula')->group(function
     Route::get('/tareas/{tarea}', [AulaController::class, 'mostrar']);
     Route::post('/tareas/{tarea}/entregas', [AulaController::class, 'entregar']);
     Route::post('/tareas/{tarea}/reabrir', [AulaController::class, 'reabrir']);
+    Route::post('/tareas/{tarea}/aprobar-cuestionario', [AulaController::class, 'aprobarCuestionario']);
+    Route::get('/entregas/{entrega}/fotos/{foto?}', [AulaController::class, 'verFoto'])->whereNumber(['entrega', 'foto']);
     Route::get('/entregas/{entrega}/archivo', [AulaController::class, 'descargar']);
     Route::post('/entregas/{entrega}/devoluciones', [AulaController::class, 'devolver']);
     Route::post('/autorizaciones', [AulaController::class, 'autorizar']);
@@ -197,6 +200,25 @@ Route::middleware(['auth', CuentaActiva::class, EsDocente::class])->prefix('pane
     Route::post('/modulos/{pagina}/archivos', [ModuloController::class, 'guardar'])->whereIn('pagina', ModuloController::MODULOS);
     Route::put('/modulos/{pagina}/archivos/{archivo}', [ModuloController::class, 'estado'])->whereIn('pagina', ModuloController::MODULOS)->whereNumber('archivo');
     Route::get('/calendario', [AulaController::class, 'calendario']);
+
+    // Marketing · STEAM 3° BATAN: etapas, fechas por curso y P2P en papel.
+    Route::get('/marketing-steam', [MarketingSteamController::class, 'index']);
+    Route::post('/marketing-steam/etapas', [MarketingSteamController::class, 'crearEtapas']);
+    Route::put('/marketing-steam/fechas', [MarketingSteamController::class, 'cambiarFecha']);
+    Route::get('/p2p', [MarketingSteamController::class, 'p2p']);
+    Route::get('/p2p/formulario', function () {
+        $ruta = storage_path('app/plantillas/P2P_Design_Evolution_Book.pdf');
+        abort_unless(is_file($ruta), 404);
+
+        return response()->download($ruta, 'P2P_Design_Evolution_Book.pdf');
+    });
+    Route::post('/p2p/escaneos', [MarketingSteamController::class, 'subirEscaneo']);
+    Route::get('/p2p/escaneos/{escaneo}', [MarketingSteamController::class, 'escaneo'])->whereNumber('escaneo');
+    Route::get('/p2p/escaneos/{escaneo}/pdf', [MarketingSteamController::class, 'pdf'])->whereNumber('escaneo');
+    Route::post('/p2p/escaneos/{escaneo}/hojas', [MarketingSteamController::class, 'guardarHoja'])->whereNumber('escaneo');
+    Route::get('/p2p/hojas/{hoja}', [MarketingSteamController::class, 'editarHoja'])->whereNumber('hoja');
+    Route::put('/p2p/hojas/{hoja}', [MarketingSteamController::class, 'actualizarHoja'])->whereNumber('hoja');
+    Route::delete('/p2p/hojas/{hoja}', [MarketingSteamController::class, 'eliminarHoja'])->whereNumber('hoja');
     Route::get('/', [PanelController::class, 'index']);
     Route::get('/prompts/nuevo', [PanelController::class, 'crear']);
     Route::post('/prompts', [PanelController::class, 'guardar']);
