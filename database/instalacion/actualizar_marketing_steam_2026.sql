@@ -1,9 +1,35 @@
 -- Marketing · STEAM Project 3° BATAN
 -- Seleccionar la base del proyecto y hacer una copia de seguridad antes de importar.
--- Requiere las tablas de los SQL anteriores (aula, plazos, módulos, reentregas). Se puede importar más de una vez: no duplica nada.
+-- Requiere las tablas del aula (aula_tareas, aula_entregas). Si faltan las de módulos, plazos o reentregas, las crea. Se puede importar más de una vez: no duplica nada.
 -- 1) Columnas y tablas nuevas. 2) Plantillas por etapa. 3) Tareas y plazos 2027 para los grupos de 3° BATAN A y B que ya existan.
 -- Si los grupos 2027 todavía no existen, las tareas se crean después desde Panel › Marketing STEAM › «Crear las 9 etapas».
 
+-- 0) Tablas y columnas de SQL anteriores que este necesita, por si no se importaron.
+CREATE TABLE IF NOT EXISTS archivos_modulos (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  modulo VARCHAR(60) NOT NULL, titulo VARCHAR(180) NOT NULL,
+  archivo VARCHAR(255) NOT NULL, nombre_original VARCHAR(255) NOT NULL,
+  activo TINYINT(1) NOT NULL DEFAULT 1, user_id BIGINT UNSIGNED NOT NULL,
+  created_at TIMESTAMP NULL, updated_at TIMESTAMP NULL,
+  KEY archivos_modulos_modulo_index (modulo),
+  CONSTRAINT archivos_modulos_user_id_foreign FOREIGN KEY (user_id) REFERENCES users(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS aula_plazos (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  docente_id BIGINT UNSIGNED NOT NULL,
+  curso VARCHAR(40) NOT NULL, materia VARCHAR(100) NOT NULL, etapa VARCHAR(180) NOT NULL,
+  descripcion TEXT NULL, vence_en DATETIME NOT NULL,
+  created_at TIMESTAMP NULL, updated_at TIMESTAMP NULL,
+  KEY aula_plazos_curso_vence_en_index (curso, vence_en),
+  CONSTRAINT aula_plazos_docente_id_foreign FOREIGN KEY (docente_id) REFERENCES users(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+SET @mkt_sql = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'aula_tareas' AND column_name = 'permite_nueva_entrega') = 0,
+  'ALTER TABLE aula_tareas ADD COLUMN permite_nueva_entrega TINYINT(1) NOT NULL DEFAULT 0', 'SELECT 1');
+PREPARE mkt_stmt FROM @mkt_sql; EXECUTE mkt_stmt; DEALLOCATE PREPARE mkt_stmt;
+
+-- 1) Columnas y tablas de Marketing STEAM.
 SET @mkt_sql = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'aula_tareas' AND column_name = 'etapa') = 0,
   'ALTER TABLE aula_tareas ADD COLUMN etapa VARCHAR(20) NULL', 'SELECT 1');
 PREPARE mkt_stmt FROM @mkt_sql; EXECUTE mkt_stmt; DEALLOCATE PREPARE mkt_stmt;
