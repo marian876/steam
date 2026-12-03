@@ -127,6 +127,40 @@ class AulaTest extends TestCase
         $this->assertDatabaseHas('aula_plazos', ['id' => $id, 'etapa' => 'Versión final']);
     }
 
+    public function test_calendario_ofrece_materias_y_etapas_de_las_guias(): void
+    {
+        $docente = $this->usuario(User::ROL_DOCENTE);
+
+        $this->actingAs($docente)->get('/panel/calendario')
+            ->assertOk()
+            ->assertSee('<select id="materia"', false)
+            ->assertSee('<select id="etapa"', false)
+            ->assertSee('Contabilidad')
+            ->assertSee('Business Administration')
+            ->assertSee('Economics')
+            ->assertSee('Branding Identity Book', false)
+            ->assertSee('Macro final');
+    }
+
+    public function test_calendario_conserva_materia_y_etapa_de_un_plazo_anterior(): void
+    {
+        $docente = $this->usuario(User::ROL_DOCENTE);
+        $id = DB::table('aula_plazos')->insertGetId([
+            'curso' => '3ro BATAN A', 'materia' => 'Materia anterior', 'etapa' => 'Etapa anterior',
+            'vence_en' => '2026-12-15 12:00:00', 'docente_id' => $docente->id,
+        ]);
+
+        $this->actingAs($docente)->get('/panel/calendario')
+            ->assertOk()
+            ->assertSee('Materia anterior (guardada anteriormente)')
+            ->assertSee('data-seleccionada="Etapa anterior"', false);
+        $this->actingAs($docente)->put('/aula/plazos/'.$id, [
+            'curso' => '3ro BATAN A', 'materia' => 'Materia anterior', 'etapa' => 'Etapa anterior',
+            'vence_en' => '2026-12-16T12:00',
+        ])->assertRedirect();
+        $this->assertDatabaseHas('aula_plazos', ['id' => $id, 'materia' => 'Materia anterior', 'etapa' => 'Etapa anterior']);
+    }
+
     public function test_datos_generales_separa_alumnos_y_usuarios(): void
     {
         $admin = $this->usuario(User::ROL_ADMIN);

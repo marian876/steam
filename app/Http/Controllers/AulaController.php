@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Grupo;
 use App\Models\User;
 use App\Support\ConfiguracionAula;
+use App\Support\EtapasCalendario;
 use App\Support\MarketingSteam;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -158,7 +159,7 @@ class AulaController extends Controller
 
         $hayPlazos = Schema::hasTable('aula_plazos');
 
-        return view('panel.calendario', ['plazos' => $hayPlazos ? DB::table('aula_plazos')->orderBy('vence_en')->get() : collect(), 'cursos' => User::CURSOS, 'hayPlazos' => $hayPlazos]);
+        return view('panel.calendario', ['plazos' => $hayPlazos ? DB::table('aula_plazos')->orderBy('vence_en')->get() : collect(), 'cursos' => User::CURSOS, 'hayPlazos' => $hayPlazos, 'materiasEtapas' => EtapasCalendario::opciones()]);
     }
 
     private function validarPlazo(Request $request): array
