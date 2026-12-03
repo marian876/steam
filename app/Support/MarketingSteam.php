@@ -3,7 +3,6 @@
 namespace App\Support;
 
 use App\Models\Grupo;
-use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -53,7 +52,7 @@ class MarketingSteam
                     ."3. Fill in the brainstorming chart: Materials Science, Design, Consumption and Quality of Life.\n"
                     ."4. Choose one product and write one paragraph explaining the choice.\n\n"
                     ."Deliverable: the completed brainstorming chart and the paragraph with your chosen idea.\n"
-                    ."Remember: your product must respond to an SDG and improve daily life. Being tasty or pretty is not enough.",
+                    .'Remember: your product must respond to an SDG and improve daily life. Being tasty or pretty is not enough.',
             ],
             'mkt-1' => [
                 'titulo' => 'Marketing · Stage 1 · Segmentation',
@@ -64,7 +63,7 @@ class MarketingSteam
                     ."2. Define the specific target market using the five criteria: Geography, Demographics, Psychographics, Benefits sought and Usage rate.\n"
                     ."3. Explain why this segment needs your product.\n\n"
                     ."Deliverable: the text with both markets and the five criteria.\n"
-                    ."Remember: \"for everyone\" is not a target. Your target needs an age range, a socioeconomic level and a lifestyle.",
+                    .'Remember: "for everyone" is not a target. Your target needs an age range, a socioeconomic level and a lifestyle.',
             ],
             'mkt-2' => [
                 'titulo' => 'Marketing · Stage 2 · Product',
@@ -75,7 +74,7 @@ class MarketingSteam
                     ."2. Answer: what makes your product different from others in the market?\n"
                     ."3. Fill in the cost chart in guaraníes: product materials, packaging, labeling and promotion materials.\n\n"
                     ."Deliverable: features, competitive advantage and cost chart.\n"
-                    ."Remember: use real prices. The cost chart will also be used for the price and in Accounting. Do not leave the packaging and the label out of the cost.",
+                    .'Remember: use real prices. The cost chart will also be used for the price and in Accounting. Do not leave the packaging and the label out of the cost.',
             ],
             'mkt-3' => [
                 'titulo' => 'Marketing · Stage 3 · Branding Identity Book',
@@ -87,7 +86,7 @@ class MarketingSteam
                     ."3. Typography. Choose about two fonts from Google Fonts or dafont: one for the brand name and one for texts. Explain the name, style and weight of each.\n"
                     ."4. Mockups. Create at least three mockups of your own: merchandising and a realistic packaging with information labelling.\n\n"
                     ."Deliverable: the Branding Identity Book as a PDF, shown in class at the end of May.\n"
-                    ."Remember: \"realistic\" means your group can really make it for the defense. From April on, start your macro document in Word and make sure every member has the updated files.",
+                    .'Remember: "realistic" means your group can really make it for the defense. From April on, start your macro document in Word and make sure every member has the updated files.',
             ],
             'mkt-4-1' => [
                 'titulo' => 'Marketing · Stage 4 · Packaging Evolution Book · 1st physical delivery',
@@ -100,7 +99,7 @@ class MarketingSteam
                     ."Upload to the platform\n"
                     ."- Photos of the packaging: front, back and label (at least 3 photos). You may add the May digital mockup to compare.\n"
                     ."- Which material you used and why it changed from the mockup, one line per change.\n\n"
-                    ."Remember: bringing the physical product is the delivery. The digital image alone does not count as progress.",
+                    .'Remember: bringing the physical product is the delivery. The digital image alone does not count as progress.',
             ],
             'mkt-4-2' => [
                 'titulo' => 'Marketing · Stage 4 · Packaging Evolution Book · 2nd physical delivery',
@@ -113,7 +112,7 @@ class MarketingSteam
                     ."Upload to the platform\n"
                     ."- Photos of the packaging: front, back and label (at least 3 photos).\n"
                     ."- The improvements you applied, one line per improvement (for example: \"Bigger logo, as our peers suggested\").\n\n"
-                    ."Remember: do not change to a generic container, like a zip bag, without explaining why.",
+                    .'Remember: do not change to a generic container, like a zip bag, without explaining why.',
             ],
             'mkt-4-3' => [
                 'titulo' => 'Marketing · Stage 4 · Packaging Evolution Book · Final delivery (defense)',
@@ -126,7 +125,7 @@ class MarketingSteam
                     ."Upload to the platform\n"
                     ."- Photos of the final packaging: front, back and label (at least 3 photos).\n"
                     ."- The improvements you applied since the 2nd delivery, one line per improvement.\n\n"
-                    ."At the defense, your group presents the five Marketing indicators, the macro document and the final packaging with the product.",
+                    .'At the defense, your group presents the five Marketing indicators, the macro document and the final packaging with the product.',
             ],
             'mkt-5' => [
                 'titulo' => 'Marketing · Stage 5 · Market Research (with Maths)',
@@ -141,7 +140,7 @@ class MarketingSteam
                     ."6. Data analysis. Tabulate the answers and show percentages in bar or pie charts.\n"
                     ."7. Interpretation and conclusions. Explain what the data shows, whether the idea is confirmed or needs changes, and which decisions you will make.\n\n"
                     ."Deliverables: first the questionnaire (step 1 on the platform); after approval, the report with tables, charts and conclusions (step 2).\n"
-                    ."No survey can be distributed without the approval of the Maths or the Marketing teacher. Do not survey only your classmates if your target is different.",
+                    .'No survey can be distributed without the approval of the Maths or the Marketing teacher. Do not survey only your classmates if your target is different.',
             ],
             'mkt-6' => [
                 'titulo' => 'Marketing · Stage 6 · Media Plan',
@@ -152,7 +151,7 @@ class MarketingSteam
                     ."2. For each one, complete the media plan chart: media, type, objective, content or action, frequency and estimated cost.\n"
                     ."3. Add up the total cost and check that it fits the budget from the Product stage.\n\n"
                     ."Deliverable: the media plan chart with the total cost.\n"
-                    ."Remember: every action needs an objective. A free action is also data (Gs. 0). Do not list social networks without frequency or content.",
+                    .'Remember: every action needs an objective. A free action is also data (Gs. 0). Do not list social networks without frequency or content.',
             ],
         ];
     }
@@ -163,14 +162,14 @@ class MarketingSteam
         $base = 'materiales-modulos/marketing/';
 
         return [
-            ['etapa' => 'mkt-0', 'titulo' => '3rd Course – STEAM Guidelines for Marketing Subject (PDF)', 'archivo' => $base.'STEAM_Guidelines_Marketing_3rd_BATAN.pdf'],
-            ['etapa' => 'mkt-0', 'titulo' => 'Brainstorming chart (Word)', 'archivo' => $base.'Stage0_Brainstorming_Chart.docx'],
-            ['etapa' => 'mkt-1', 'titulo' => 'Segmentation template (Word)', 'archivo' => $base.'Stage1_Segmentation_Template.docx'],
-            ['etapa' => 'mkt-2', 'titulo' => 'Cost chart in Gs. (Excel)', 'archivo' => $base.'Stage2_Cost_Chart_Gs.xlsx'],
-            ['etapa' => 'mkt-3', 'titulo' => 'Branding Identity Book template (Word)', 'archivo' => $base.'Stage3_Branding_Identity_Book_Template.docx'],
-            ['etapa' => 'mkt-3', 'titulo' => 'Colour and typography guide (Word)', 'archivo' => $base.'Stage3_Colour_and_Typography_Guide.docx'],
-            ['etapa' => 'mkt-5', 'titulo' => 'Survey guide (Word)', 'archivo' => $base.'Stage5_Survey_Guide.docx'],
-            ['etapa' => 'mkt-6', 'titulo' => 'Media plan chart (Excel)', 'archivo' => $base.'Stage6_Media_Plan_Chart.xlsx'],
+            ['etapa' => 'mkt-0', 'titulo' => 'Consignas originales de Marketing (PDF)', 'archivo' => $base.'STEAM_Guidelines_Marketing_3rd_BATAN.pdf'],
+            ['etapa' => 'mkt-0', 'titulo' => 'Cuadro para la lluvia de ideas (Word)', 'archivo' => $base.'Stage0_Brainstorming_Chart.docx'],
+            ['etapa' => 'mkt-1', 'titulo' => 'Plantilla de segmentación (Word)', 'archivo' => $base.'Stage1_Segmentation_Template.docx'],
+            ['etapa' => 'mkt-2', 'titulo' => 'Planilla de costos en guaraníes (Excel)', 'archivo' => $base.'Stage2_Cost_Chart_Gs.xlsx'],
+            ['etapa' => 'mkt-3', 'titulo' => 'Plantilla del Brand Identity Book (Word)', 'archivo' => $base.'Stage3_Branding_Identity_Book_Template.docx'],
+            ['etapa' => 'mkt-3', 'titulo' => 'Guía de colores y tipografías (Word)', 'archivo' => $base.'Stage3_Colour_and_Typography_Guide.docx'],
+            ['etapa' => 'mkt-5', 'titulo' => 'Guía para preparar la encuesta (Word)', 'archivo' => $base.'Stage5_Survey_Guide.docx'],
+            ['etapa' => 'mkt-6', 'titulo' => 'Planilla del plan de medios (Excel)', 'archivo' => $base.'Stage6_Media_Plan_Chart.xlsx'],
         ];
     }
 

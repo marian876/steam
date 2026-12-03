@@ -1,11 +1,11 @@
 <?php
 
 use App\Http\Controllers\AulaController;
-use App\Http\Controllers\MarketingSteamController;
 use App\Http\Controllers\Auth\RegistroController;
 use App\Http\Controllers\Auth\SesionController;
 use App\Http\Controllers\EjemploController;
 use App\Http\Controllers\GrupoController;
+use App\Http\Controllers\MarketingSteamController;
 use App\Http\Controllers\MisGruposController;
 use App\Http\Controllers\ModuloController;
 use App\Http\Controllers\PanelController;
@@ -55,6 +55,7 @@ Route::get('/economics', function () {
     return app(ModuloController::class)->mostrar('economics');
 });
 Route::get('/materiales/{archivo}', [ModuloController::class, 'descargar'])->whereNumber('archivo');
+Route::get('/materiales/marketing/{nombre}', [ModuloController::class, 'descargarPlantillaMarketing']);
 
 // Visor de la muestra formateada (solo lectura, sin descarga ni copia)
 Route::get('/muestra', function () {

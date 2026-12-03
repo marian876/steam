@@ -43,4 +43,34 @@ class ModulosTest extends TestCase
         $this->get('/materiales/'.$id)->assertNotFound();
         $this->get('/marketing')->assertDontSee('Plantilla nueva');
     }
+
+    public function test_marketing_ubica_las_descargas_en_su_etapa_y_respeta_archivos_ocultos(): void
+    {
+        Storage::fake('local');
+        $docente = User::factory()->create(['rol' => User::ROL_DOCENTE]);
+        $ruta = 'materiales-modulos/marketing/Stage1_Segmentation_Template.docx';
+        Storage::disk('local')->put($ruta, 'plantilla');
+
+        $respuesta = $this->get('/marketing')->assertOk();
+        $html = $respuesta->getContent();
+        $this->assertMatchesRegularExpression('/id="segmentacion".*?Stage1_Segmentation_Template\.docx.*?<\/section>/s', $html);
+        $this->get('/materiales/marketing/Stage1_Segmentation_Template.docx')->assertOk();
+        $this->get('/materiales/marketing/archivo-ajeno.pdf')->assertNotFound();
+
+        DB::table('archivos_modulos')->insert([
+            'modulo' => 'marketing', 'etapa' => 'mkt-1', 'titulo' => 'Plantilla de segmentación',
+            'archivo' => $ruta, 'nombre_original' => basename($ruta), 'activo' => false, 'user_id' => $docente->id,
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
+        $this->get('/marketing')->assertDontSee('Stage1_Segmentation_Template.docx');
+        $this->get('/materiales/marketing/Stage1_Segmentation_Template.docx')->assertNotFound();
+    }
+
+    public function test_marketing_ordena_el_manual_y_el_empaque_antes_de_la_investigacion(): void
+    {
+        $html = $this->get('/marketing')->assertOk()->getContent();
+        $this->assertLessThan(strpos($html, 'id="empaque"'), strpos($html, 'id="manual"'));
+        $this->assertLessThan(strpos($html, 'id="investigacion"'), strpos($html, 'id="empaque"'));
+        $this->assertStringContainsString('esperen su aprobación antes de distribuirlo', $html);
+    }
 }

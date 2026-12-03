@@ -18,6 +18,9 @@ class ModuloController extends Controller
     {
         abort_unless(in_array($pagina, self::MODULOS, true), 404);
         $html = PromptsSitioWeb::de($pagina)->html();
+        if ($pagina === MarketingSteam::MODULO) {
+            return response($this->materialesMarketing($html))->header('Content-Type', 'text/html; charset=UTF-8');
+        }
         if (Schema::hasTable('archivos_modulos')) {
             $archivos = DB::table('archivos_modulos')->where('modulo', $pagina)->where('activo', true)->orderBy('id')->get();
             if ($archivos->isNotEmpty()) {
@@ -31,6 +34,62 @@ class ModuloController extends Controller
         }
 
         return response($html)->header('Content-Type', 'text/html; charset=UTF-8');
+    }
+
+    private function materialesMarketing(string $html): string
+    {
+        $archivos = Schema::hasTable('archivos_modulos')
+            ? DB::table('archivos_modulos')->where('modulo', MarketingSteam::MODULO)->orderBy('id')->get()
+            : collect();
+        $porEtapa = [];
+        foreach (MarketingSteam::plantillas() as $plantilla) {
+            $registrado = $archivos->firstWhere('archivo', $plantilla['archivo']);
+            if (($registrado && ! $registrado->activo) || ! Storage::disk('local')->exists($plantilla['archivo'])) {
+                continue;
+            }
+            $destino = str_contains($plantilla['archivo'], 'Colour_and_Typography') ? 'colores' : $plantilla['etapa'];
+            $url = $registrado ? '/materiales/'.$registrado->id : '/materiales/marketing/'.basename($plantilla['archivo']);
+            $porEtapa[$destino][] = ['titulo' => $plantilla['titulo'], 'url' => $url];
+        }
+        $rutasIncluidas = array_column(MarketingSteam::plantillas(), 'archivo');
+        foreach ($archivos as $archivo) {
+            if (! $archivo->activo || in_array($archivo->archivo, $rutasIncluidas, true) || ! Storage::disk('local')->exists($archivo->archivo)) {
+                continue;
+            }
+            $etapa = $archivo->etapa ?? 'general';
+            $porEtapa[$etapa][] = ['titulo' => $archivo->titulo, 'url' => '/materiales/'.$archivo->id];
+        }
+        foreach (['general', 'mkt-0', 'mkt-1', 'mkt-2', 'mkt-3', 'colores', 'mkt-4-1', 'mkt-4-2', 'mkt-4-3', 'mkt-5', 'mkt-6'] as $etapa) {
+            $items = $porEtapa[$etapa] ?? [];
+            $bloque = '';
+            if ($items) {
+                $bloque = '<div class="nota"><strong>Descargá los materiales para este paso</strong><ul>';
+                foreach ($items as $item) {
+                    $bloque .= '<li><a href="'.e($item['url']).'">'.e($item['titulo']).'</a></li>';
+                }
+                $bloque .= '</ul></div>';
+            }
+            $html = str_replace('<!-- materiales:'.$etapa.' -->', $bloque, $html);
+        }
+
+        return $html;
+    }
+
+    public function descargarPlantillaMarketing(string $nombre)
+    {
+        foreach (MarketingSteam::plantillas() as $plantilla) {
+            if (basename($plantilla['archivo']) !== $nombre) {
+                continue;
+            }
+            if (Schema::hasTable('archivos_modulos') && DB::table('archivos_modulos')->where('modulo', MarketingSteam::MODULO)->where('archivo', $plantilla['archivo'])->where('activo', false)->exists()) {
+                abort(404);
+            }
+            abort_unless(Storage::disk('local')->exists($plantilla['archivo']), 404);
+
+            return Storage::disk('local')->download($plantilla['archivo'], $nombre);
+        }
+
+        abort(404);
     }
 
     public function panel(string $pagina)
