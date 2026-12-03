@@ -4,8 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Models\Grupo;
 use App\Models\User;
+use App\Support\EditorGuias;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
@@ -76,6 +78,9 @@ class UsuarioController extends Controller
             'grupos' => Grupo::ordenados()->get(),
             'seleccionados' => $usuario->grupos()->pluck('grupos.id')->all(),
             'tieneActivo' => Schema::hasColumn('users', 'activo'),
+            'editorGuiasDisponible' => EditorGuias::disponible(),
+            'materiasEditables' => EditorGuias::MODULOS,
+            'materiasAsignadas' => EditorGuias::disponible() ? DB::table('docente_guias')->where('user_id', $usuario->id)->pluck('modulo')->all() : [],
         ]);
     }
 
@@ -101,8 +106,12 @@ class UsuarioController extends Controller
                 ->with('aviso', 'No podés quitarte tu propio rol de administrador.');
         }
 
+        $rolAnterior = $usuario->rol;
         $usuario->rol = $datos['rol'];
         $usuario->save();
+        if ($rolAnterior === User::ROL_DOCENTE && $usuario->rol !== User::ROL_DOCENTE && Schema::hasTable('docente_guias')) {
+            DB::table('docente_guias')->where('user_id', $usuario->id)->delete();
+        }
 
         return redirect('/panel/usuarios')->with('aviso', 'Rol actualizado para '.$usuario->name.'.');
     }
@@ -123,6 +132,7 @@ class UsuarioController extends Controller
             $usuario->email_verified_at = null;
         }
         $usuario->email = strtolower($datos['email']);
+        $rolAnterior = $usuario->rol;
         $usuario->rol = $datos['rol'];
         if (Schema::hasColumn('users', 'activo')) {
             // Nadie puede desactivar su propia cuenta.
@@ -132,6 +142,9 @@ class UsuarioController extends Controller
             $usuario->password = $datos['password'];
         }
         $usuario->save();
+        if ($rolAnterior === User::ROL_DOCENTE && $usuario->rol !== User::ROL_DOCENTE && Schema::hasTable('docente_guias')) {
+            DB::table('docente_guias')->where('user_id', $usuario->id)->delete();
+        }
         $usuario->grupos()->sync($datos['grupos']);
 
         return redirect('/panel/usuarios')->with('aviso', 'Datos actualizados para '.$usuario->nombreCompleto().'.');

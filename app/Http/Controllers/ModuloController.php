@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\EditorGuias;
 use App\Support\MarketingSteam;
 use App\Support\PromptsSitioWeb;
 use Illuminate\Http\Request;
@@ -19,9 +20,8 @@ class ModuloController extends Controller
         abort_unless(in_array($pagina, self::MODULOS, true), 404);
         $html = PromptsSitioWeb::de($pagina)->html();
         if ($pagina === MarketingSteam::MODULO) {
-            return response($this->materialesMarketing($html))->header('Content-Type', 'text/html; charset=UTF-8');
-        }
-        if (Schema::hasTable('archivos_modulos')) {
+            $html = $this->materialesMarketing($html);
+        } elseif (Schema::hasTable('archivos_modulos')) {
             $archivos = DB::table('archivos_modulos')->where('modulo', $pagina)->where('activo', true)->orderBy('id')->get();
             if ($archivos->isNotEmpty()) {
                 $bloque = '<div class="cuerpo" style="margin-top:26px;max-width:none"><h3>Archivos para descargar</h3><ul>';
@@ -33,7 +33,30 @@ class ModuloController extends Controller
             }
         }
 
-        return response($html)->header('Content-Type', 'text/html; charset=UTF-8');
+        $usuario = auth()->user();
+        $puedeEditar = EditorGuias::puedeEditar($usuario, $pagina);
+        $prompts = [];
+        if ($puedeEditar && PromptsSitioWeb::hayTabla()) {
+            foreach (PromptsSitioWeb::de($pagina)->actuales() as $clave => $prompt) {
+                $prompts[$clave] = [
+                    'titulo' => $prompt['titulo'], 'descripcion' => $prompt['descripcion'],
+                    'texto' => $prompt['texto'], 'firma' => EditorGuias::firmaPrompt($prompt),
+                ];
+            }
+        }
+        $configuracion = json_encode([
+            'modulo' => $pagina,
+            'habilitado' => EditorGuias::disponible(),
+            'puedeEditar' => $puedeEditar,
+            'esDocente' => $usuario && $usuario->activo !== false && $usuario->esDocente(),
+            'csrf' => $puedeEditar ? csrf_token() : null,
+            'paginas' => EditorGuias::contenidos($pagina),
+            'prompts' => $prompts,
+        ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+        $editor = '<link rel="stylesheet" href="/_aux/editor-guias.css"><script>window.STEAM_EDITOR='.$configuracion.';</script><script src="/_aux/editor-guias.js" defer></script>';
+        $html = str_ireplace('</body>', $editor.'</body>', $html);
+
+        return response($html)->header('Content-Type', 'text/html; charset=UTF-8')->header('Cache-Control', 'private, no-store');
     }
 
     private function materialesMarketing(string $html): string
@@ -96,6 +119,9 @@ class ModuloController extends Controller
     {
         $guia = PromptsSitioWeb::de($pagina);
         abort_unless(in_array($pagina, self::MODULOS, true), 404);
+        if (EditorGuias::disponible()) {
+            abort_unless(EditorGuias::puedeEditar(auth()->user(), $pagina), 403);
+        }
 
         return view('panel.modulo', [
             'guia' => $guia, 'prompts' => $guia->actuales(),
@@ -108,6 +134,9 @@ class ModuloController extends Controller
     public function guardar(Request $request, string $pagina)
     {
         abort_unless(in_array($pagina, self::MODULOS, true), 404);
+        if (EditorGuias::disponible()) {
+            abort_unless(EditorGuias::puedeEditar($request->user(), $pagina), 403);
+        }
         abort_unless(Schema::hasTable('archivos_modulos'), 503, 'Falta importar el SQL de módulos.');
         $datos = $request->validate([
             'titulo' => ['required', 'string', 'max:180'],
@@ -131,6 +160,9 @@ class ModuloController extends Controller
 
     public function estado(string $pagina, int $archivo)
     {
+        if (EditorGuias::disponible()) {
+            abort_unless(EditorGuias::puedeEditar(auth()->user(), $pagina), 403);
+        }
         $item = DB::table('archivos_modulos')->where('modulo', $pagina)->where('id', $archivo)->first();
         abort_unless($item, 404);
         DB::table('archivos_modulos')->where('id', $archivo)->update(['activo' => ! $item->activo, 'updated_at' => now()]);

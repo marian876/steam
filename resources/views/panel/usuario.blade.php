@@ -114,6 +114,27 @@
       <a class="boton btn-s" href="/panel/usuarios">Cancelar</a>
     </div>
   </form>
+
+  @if($usuario->exists && $usuario->rol === \App\Models\User::ROL_DOCENTE)
+  <hr>
+  <h2>Materias que puede editar</h2>
+  <p>Elegí las guías que este profesor podrá modificar desde la vista docente. La administración y coordinación pueden editar todas las materias.</p>
+  @if($editorGuiasDisponible)
+  <form method="POST" action="/panel/usuarios/{{ $usuario->id }}/guias">
+    @csrf @method('PUT')
+    @php($materiasMarcadas = (array) old('modulos', $materiasAsignadas))
+    @foreach($materiasEditables as $clave => $nombre)
+    <label style="display:flex;align-items:center;gap:8px;margin:8px 0;font-weight:400">
+      <input type="checkbox" name="modulos[]" value="{{ $clave }}" style="width:auto" @checked(in_array($clave, $materiasMarcadas, true))>
+      {{ $nombre }}
+    </label>
+    @endforeach
+    <button class="btn-p" type="submit">Guardar materias</button>
+  </form>
+  @else
+  <p>Para habilitar esta opción, instalá las tablas del editor de guías.</p>
+  @endif
+  @endif
 </div>
 
 <style>

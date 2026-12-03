@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\PromptSitioWeb;
+use App\Support\EditorGuias;
 use App\Support\PromptsSitioWeb;
 use Illuminate\Http\Request;
 
@@ -11,6 +12,7 @@ class PromptSitioWebController extends Controller
 {
     public function editar(string $pagina, string $clave)
     {
+        $this->autorizarMateria($pagina);
         $guia = PromptsSitioWeb::de($pagina);
         $prompts = $guia->actuales();
         abort_unless(isset($prompts[$clave]), 404);
@@ -25,6 +27,7 @@ class PromptSitioWebController extends Controller
 
     public function actualizar(Request $request, string $pagina, string $clave)
     {
+        $this->autorizarMateria($pagina);
         $guia = PromptsSitioWeb::de($pagina);
         $originales = $guia->originales();
         abort_unless(isset($originales[$clave]), 404);
@@ -59,11 +62,19 @@ class PromptSitioWebController extends Controller
 
     public function restaurar(string $pagina, string $clave)
     {
+        $this->autorizarMateria($pagina);
         $guia = PromptsSitioWeb::de($pagina);
         if (PromptsSitioWeb::hayTabla()) {
             PromptSitioWeb::where('clave', $guia->claveGuardada($clave))->delete();
         }
 
         return redirect($guia->urlPanel())->with('aviso', 'Se restauró el prompt original.');
+    }
+
+    private function autorizarMateria(string $pagina): void
+    {
+        if (isset(EditorGuias::MODULOS[$pagina]) && EditorGuias::disponible()) {
+            abort_unless(EditorGuias::puedeEditar(auth()->user(), $pagina), 403);
+        }
     }
 }

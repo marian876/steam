@@ -3,6 +3,7 @@
 use App\Http\Controllers\AulaController;
 use App\Http\Controllers\Auth\RegistroController;
 use App\Http\Controllers\Auth\SesionController;
+use App\Http\Controllers\EditorGuiasController;
 use App\Http\Controllers\EjemploController;
 use App\Http\Controllers\GrupoController;
 use App\Http\Controllers\MarketingSteamController;
@@ -21,6 +22,7 @@ use App\Http\Middleware\EsDocente;
 use App\Models\Ejemplo;
 use App\Models\Prompt;
 use App\Models\Video;
+use App\Support\EditorGuias;
 use App\Support\PromptsSitioWeb;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -193,6 +195,7 @@ Route::middleware('auth')->group(function () {
 /* ---------- Panel docente ---------- */
 
 Route::middleware(['auth', CuentaActiva::class, EsDocente::class])->prefix('panel')->group(function () {
+    Route::put('/editor-guias/{modulo}/{pagina}', [EditorGuiasController::class, 'guardar'])->whereIn('modulo', array_keys(EditorGuias::MODULOS));
     Route::get('/vista-alumno', [AulaController::class, 'seleccionarAlumno']);
     Route::get('/vista-alumno/{alumno}', [AulaController::class, 'vistaAlumno'])->whereNumber('alumno');
     Route::get('/vista-alumno/{alumno}/trabajos', [AulaController::class, 'trabajosVistaAlumno'])->whereNumber('alumno');
@@ -266,6 +269,7 @@ Route::middleware(['auth', CuentaActiva::class, EsDocente::class])->prefix('pane
         Route::get('/usuarios/nuevo', [UsuarioController::class, 'crear']);
         Route::post('/usuarios', [UsuarioController::class, 'guardar']);
         Route::get('/usuarios/{usuario}/editar', [UsuarioController::class, 'editar']);
+        Route::put('/usuarios/{usuario}/guias', [EditorGuiasController::class, 'asignar']);
         Route::put('/usuarios/{usuario}/rol', [UsuarioController::class, 'actualizarRol']);
         Route::put('/usuarios/{usuario}', [UsuarioController::class, 'actualizar']);
         Route::put('/usuarios/{usuario}/password', [UsuarioController::class, 'cambiarPassword']);

@@ -20,6 +20,7 @@ class ModulosTest extends TestCase
             $this->assertCount($total, PromptsSitioWeb::de($pagina)->originales());
         }
         $docente = User::factory()->create(['rol' => User::ROL_DOCENTE]);
+        DB::table('docente_guias')->insert(['user_id' => $docente->id, 'modulo' => 'marketing']);
         $guia = PromptsSitioWeb::de('marketing');
         $clave = array_key_first($guia->originales());
         $this->actingAs($docente)->put('/panel/marketing/prompts/'.$clave, ['titulo' => 'Título editado', 'descripcion' => 'Descripción editada', 'texto' => 'Prompt editado por docente'])->assertRedirect('/panel/modulos/marketing');
@@ -31,6 +32,7 @@ class ModulosTest extends TestCase
     {
         Storage::fake('local');
         $docente = User::factory()->create(['rol' => User::ROL_DOCENTE]);
+        DB::table('docente_guias')->insert(['user_id' => $docente->id, 'modulo' => 'marketing']);
         $alumno = User::factory()->create(['rol' => User::ROL_ALUMNO]);
         $datos = ['titulo' => 'Plantilla nueva', 'archivo' => UploadedFile::fake()->create('modelo.pdf', 10, 'application/pdf')];
         $this->actingAs($alumno)->post('/panel/modulos/marketing/archivos', $datos)->assertForbidden();
