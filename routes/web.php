@@ -45,6 +45,8 @@ Route::get('/contabilidad', function () {
     return app(ModuloController::class)->mostrar('contabilidad');
 });
 
+Route::get('/contabilidad/crear-planilla', [ModuloController::class, 'crearPlanilla']);
+
 Route::get('/marketing', function () {
     return app(ModuloController::class)->mostrar('marketing');
 });

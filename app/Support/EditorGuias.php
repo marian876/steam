@@ -41,10 +41,19 @@ class EditorGuias
         if (! isset(self::MODULOS[$modulo])) {
             return [];
         }
-        $html = file_get_contents(resource_path('site/'.$modulo.'.html'));
-        preg_match_all('/<section\b(?=[^>]*\bclass="[^"]*\bpantalla\b)(?=[^>]*\bid="([^"]+)")[^>]*>/i', $html, $matches);
+        $archivos = [resource_path('site/'.$modulo.'.html')];
+        if ($modulo === 'contabilidad') {
+            $archivos[] = resource_path('site/crear-planilla.html');
+        }
 
-        return $matches[1];
+        $paginas = [];
+        foreach ($archivos as $archivo) {
+            $html = file_get_contents($archivo);
+            preg_match_all('/<section\b(?=[^>]*\bclass="[^"]*\bpantalla\b)(?=[^>]*\bid="([^"]+)")[^>]*>/i', $html, $matches);
+            array_push($paginas, ...$matches[1]);
+        }
+
+        return $paginas;
     }
 
     /** @return list<string> */

@@ -18,10 +18,20 @@ class ModuloController extends Controller
     public function mostrar(string $pagina)
     {
         abort_unless(in_array($pagina, self::MODULOS, true), 404);
-        $html = PromptsSitioWeb::de($pagina)->html();
-        if ($pagina === MarketingSteam::MODULO) {
+
+        return $this->responderGuia($pagina, PromptsSitioWeb::de($pagina)->html());
+    }
+
+    public function crearPlanilla()
+    {
+        return $this->responderGuia('contabilidad', file_get_contents(resource_path('site/crear-planilla.html')), false);
+    }
+
+    private function responderGuia(string $pagina, string $html, bool $incluirMateriales = true)
+    {
+        if ($incluirMateriales && $pagina === MarketingSteam::MODULO) {
             $html = $this->materialesMarketing($html);
-        } elseif (Schema::hasTable('archivos_modulos')) {
+        } elseif ($incluirMateriales && Schema::hasTable('archivos_modulos')) {
             $archivos = DB::table('archivos_modulos')->where('modulo', $pagina)->where('activo', true)->orderBy('id')->get();
             if ($archivos->isNotEmpty()) {
                 $bloque = '<div class="cuerpo" style="margin-top:26px;max-width:none"><h3>Archivos para descargar</h3><ul>';
