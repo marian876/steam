@@ -8,23 +8,44 @@
 <p>La IA puede ayudarles a encontrar fórmulas incompletas, datos que no coinciden y puntos que necesitan revisar. Lean sus observaciones, comprueben las celdas en Excel y conversen con la profesora antes de cambiar fórmulas o criterios contables.</p>
 <div class="nota alerta"><strong>La IA acompaña la revisión.</strong> Puede equivocarse o no poder leer fórmulas, imágenes o resultados actualizados. Si no puede comprobar algo, deberá decirlo. No compartan datos personales o sensibles que no sean necesarios.</div>
 <h3>Prompt para revisar el archivo de Excel</h3><p>Abran el prompt, cópienlo y péguenlo en el chat junto con su archivo. El resultado les servirá para volver a la planilla y corregir lo necesario.</p>
-<div class="prompt-item"><button class="prompt-cabecera" type="button" aria-expanded="false"><span data-prompt-titulo="revision-ia-1">Revisar mi plan de negocios de Contabilidad</span><svg class="flecha" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button><div class="prompt-cuerpo"><p class="prompt-desc" data-prompt-desc="revision-ia-1">Adjuntá el archivo de Excel completado.</p><pre class="prompt-texto" data-prompt="revision-ia-1">Actuá como una ayuda para revisar el plan de negocios de un grupo de estudiantes. Te adjunto nuestra planilla de Excel. Queremos entender qué debemos revisar antes de entregar.
+<div class="prompt-item"><button class="prompt-cabecera" type="button" aria-expanded="false"><span data-prompt-titulo="revision-ia-1">Revisar mi plan de negocios de Contabilidad</span><svg class="flecha" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button><div class="prompt-cuerpo"><p class="prompt-desc" data-prompt-desc="revision-ia-1">Adjuntá el archivo de Excel completado.</p><pre class="prompt-texto" data-prompt="revision-ia-1">Actuá como docente que revisa una planilla de Contabilidad de un grupo de estudiantes. Te adjunto el archivo de Excel. Evaluá exclusivamente los siguientes 15 indicadores, que son los mismos de la página Criterios de evaluación. Conservá su orden y su redacción; no agregues indicadores ni cambies su valor.
 
-Primero confirmá qué archivos y hojas pudiste abrir. Examiná las celdas, sus fórmulas y los resultados disponibles; no te bases solo en cómo se ven. Si no podés leer fórmulas, recalcular, abrir una hoja o comprobar un resultado, decilo y marcá esa parte como NO VERIFICABLE. No inventes datos, resultados, fuentes ni celdas.
+INDICADORES (1 punto cada uno)
+1. Portada: presenta los datos correctos y completos del grupo y la empresa, con títulos y textos legibles.
+2. Índice: incluye las hojas del libro en orden, con nombres correctos y enlaces que funcionan.
+3. Plan de Inversión: registra bienes, cantidades y precios justificados; presenta importes ordenados y fórmulas correctas de IVA, subtotales y total.
+4. Plan de Gastos: clasifica los gastos, identifica su frecuencia y aplica correctamente los cálculos de IVA y totales.
+5. RRHH: completa cargos y remuneraciones; distingue los grupos de personal y calcula correctamente salarios, aportes y aguinaldo según el criterio acordado.
+6. Cuadro de Compras: registra cantidades, unidades y precios coherentes; organiza los meses y calcula correctamente compras, stock y costo de ventas.
+7. Presupuesto de Compras: vincula las compras mensuales y calcula correctamente base, IVA, contado y crédito, con conceptos e importes identificados.
+8. PAGOS: aplica la política de pago acordada, ubica cada importe en su mes y muestra los saldos del año siguiente con totales correctos.
+9. Cuadro de Ventas: presenta productos o servicios, cantidades y precios justificados, y calcula correctamente las ventas mensuales y anuales.
+10. Proyección de Ventas: vincula las ventas y calcula correctamente base, IVA, capital y aportes, diferenciando los cuadros y sus totales.
+11. COBROS: aplica la política de cobro acordada, vincula las ventas y calcula los cobros en los meses correspondientes.
+12. Flujo de Caja: vincula ingresos y egresos, calcula los saldos y traslada el saldo final al mes siguiente sin sumar saldos como movimientos.
+13. Resumenes: presenta inversión, ventas y costos con datos y fórmulas que coinciden con las hojas de origen, sin confundir unidades ni períodos.
+14. Coherencia del libro: las fórmulas y vínculos funcionan, los supuestos coinciden entre hojas y no quedan datos de ejemplo ajenos al proyecto ni errores de cálculo.
+15. Presentación y entrega: mantiene formatos numéricos, títulos, bordes y colores coherentes; no corta textos ni importes y guarda la versión final con el nombre solicitado.
 
-Revisá, cuando existan en nuestro archivo:
-1. Portada: datos de empresa y grupo completos y coherentes.
-2. Plan de inversión: cantidades, precios, totales, IVA y gastos; verificá que los subtotales incluyan las filas correspondientes y que los valores tengan una base consistente.
-3. RRHH: salarios, aportes, honorarios y aguinaldo; verificá rangos y sumas. Indicá qué tasas o criterios deben confirmarse con la profesora, sin asumir que son aplicables a todos los casos.
-4. Costos y punto de equilibrio: comprobá unidades, rendimiento, costo unitario y margen cuando estén disponibles. Si se entregaron por separado o faltan datos, indicá que no se pueden verificar. No supongas que el original tiene hojas específicas para estos cálculos.
-5. Compras y pagos: revisá saldos, cantidades, precios, sumas y los meses de pago. Compará porcentajes de contado y crédito con las fórmulas y señalá saldos que correspondan al año siguiente.
-6. Ventas y cobros: comprobá cantidades por precio, totales mensuales y anuales, política de cobro y su ubicación en el mes correspondiente.
-7. Flujo de caja: rastreá ingresos y egresos a sus hojas de origen, comprobá que el saldo final pase al mes siguiente y señalá saldos negativos. No sumes saldos mensuales como si fueran movimientos del año.
-8. Resúmenes: compará inversión, ventas y costos con los datos de origen. Revisá las celdas sin fórmula manualmente; no presupongas que se completan solas.
+CÓMO REVISAR
+Examiná las hojas, los datos, el formato, las fórmulas y los resultados disponibles. Rastreá los vínculos entre hojas. No te bases solo en la apariencia. No inventes datos, fuentes, celdas ni resultados. Una fórmula diferente puede ser correcta: evaluá su lógica, no solo su escritura. No asumas que los datos propios deben coincidir con los importes de una muestra.
+Si falta una hoja requerida en un archivo que pudiste inspeccionar completamente, indicá NO CUMPLE. Si no podés abrirla, leer fórmulas, comprobar el formato o recalcular, indicá NO VERIFICABLE en lo que corresponda. No confundas una limitación de lectura con un error del alumno.
+No supongas tasas, políticas ni criterios contables que no estén documentados; dejá pendiente lo que requiera confirmación de la profesora. No cambies el archivo.
 
-Para cada hallazgo indicá: estado (CORRECTO, REVISAR o NO VERIFICABLE); hoja y celda o sección exacta; dato o fórmula observado; qué debería comprobar el grupo y por qué. Si proponés un cálculo, mostrá sus datos y pasos. Distinguí una fórmula incorrecta de un dato faltante, un supuesto elegido o una diferencia que requiere confirmación. No trates los valores de ejemplo de la plantilla como datos obligatorios del grupo.
+PUNTAJE
+Cada indicador completo y comprobado vale 1 punto. Un indicador con incumplimientos comprobados vale 0 puntos; no asignes medios puntos. Si no hay un incumplimiento comprobado pero falta evidencia para decidir, marcá NO VERIFICABLE y dejá el punto pendiente.
+Sumá los puntos sin duplicarlos: el máximo es 15. No presentes un punto pendiente como perdido ni como aprobado.
 
-Al final, presentá una lista breve de acciones en orden de prioridad y preguntas para la profesora. No cambies el archivo ni des por correcto lo que no pudiste comprobar. La revisión es orientativa y la profesora decide los criterios contables y las correcciones finales.</pre><button class="btn-p prompt-copiar" type="button">Copiar prompt</button><span class="copiar-estado" role="status" aria-live="polite"></span></div></div>
+ORDEN OBLIGATORIO DE LA PRIMERA RESPUESTA
+1. Empezá directamente con "Puntaje estimado: X/15 puntos".
+Si hay pendientes, escribí "Puntaje comprobado: X/15 puntos (N indicadores pendientes; resultado provisional)" y debajo el rango posible de X a X+N sobre 15. No lo presentes como nota final.
+2. Presentá el desglose de los 15 indicadores en una tabla con estas columnas: N.º, indicador, estado (CUMPLE, NO CUMPLE o NO VERIFICABLE), puntaje (1, 0 o pendiente) y observación breve. Usá el texto completo de cada indicador. La observación debe resumir el resultado en una oración; todavía no desarrolles cada error ni las instrucciones de corrección.
+3. Indicá brevemente qué archivos y hojas pudiste revisar y las limitaciones relevantes. Aclará que la evaluación es orientativa y la profesora confirma la calificación.
+4. Cerrá preguntándole al alumno: "¿Querés que te detalle cada error, con la hoja y la celda donde aparece y los pasos para corregirlo?" Esperá su respuesta. No incluyas el detalle de los errores ni una lista de correcciones antes de que responda.
+
+SI EL ALUMNO PIDE EL DETALLE
+El detalle es exclusivamente para los errores comprobados. Omití los indicadores y las hojas correctas: no repitas sus datos ni expliques por qué cumplen. Si no hay errores comprobados, indicá brevemente que no hay errores para detallar. Los aspectos no verificables no son errores: si existen, mencioná únicamente qué falta comprobar en una nota breve separada, sin inventar una corrección. El resumen inicial sí conserva los 15 indicadores.
+Agrupá los errores por número de indicador. Para cada error, indicá la hoja y la celda o rango comprobado, qué encontraste, por qué no cumple, cómo corregirlo paso a paso y cómo verificar el resultado en Excel. Mostrá fórmulas solo cuando tengas los datos y las referencias necesarios. Separá los errores comprobados de los aspectos no verificables y las consultas para la profesora. No inventes ubicaciones. Si luego adjunta una versión corregida, revisala de nuevo con los mismos 15 indicadores y actualizá el resumen.</pre><button class="btn-p prompt-copiar" type="button">Copiar prompt</button><span class="copiar-estado" role="status" aria-live="polite"></span></div></div>
 <div class="ayuda solo-paso"><div class="ayuda-tt">Ayuda: adjuntar y comprobar la revisión</div><ol><li>Guarden la copia del grupo en formato <strong>.xlsx</strong> y confirmen que es la versión que quieren revisar.</li><li>Abran el prompt de esta página y presionen <strong>Copiar prompt</strong>. Inicien un chat en una herramienta de IA que permita adjuntar archivos.</li><li>Usen la opción de adjuntar de esa herramienta, seleccionen el Excel y péguenle el prompt. No incluyan datos personales o sensibles que no sean necesarios.</li><li>Lean cada observación. Si la IA señala una hoja y una celda, búsquenlas en Excel y comparen la fórmula y el dato con el archivo; si no pudo abrir o recalcular algo, déjenlo como pendiente de revisión.</li><li>Anoten las dudas, conversen con la profesora antes de cambiar fórmulas o criterios y guarden la versión acordada.</li></ol></div></div></section></main></div><script>
 (function(){
   var checklist=document.getElementById('contabilidad-criterios');
