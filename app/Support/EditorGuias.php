@@ -41,13 +41,9 @@ class EditorGuias
         if (! isset(self::MODULOS[$modulo])) {
             return [];
         }
-        $archivos = [resource_path('site/'.$modulo.'.html')];
-        if ($modulo === 'contabilidad') {
-            $archivos[] = resource_path('site/crear-planilla.html');
-        }
 
         $paginas = [];
-        foreach ($archivos as $archivo) {
+        foreach (self::archivos($modulo) as $archivo) {
             $html = file_get_contents($archivo);
             preg_match_all('/<section\b(?=[^>]*\bclass="[^"]*\bpantalla\b)(?=[^>]*\bid="([^"]+)")[^>]*>/i', $html, $matches);
             array_push($paginas, ...$matches[1]);
@@ -62,14 +58,28 @@ class EditorGuias
         if (! in_array($pagina, self::paginas($modulo), true)) {
             return [];
         }
-        $html = file_get_contents(resource_path('site/'.$modulo.'.html'));
-        $patron = '/<section\b(?=[^>]*\bid="'.preg_quote($pagina, '/').'"[^>]*>).*?<\/section>/s';
-        if (! preg_match($patron, $html, $seccion)) {
-            return [];
-        }
-        preg_match_all('/<pre\b[^>]*\bdata-prompt="([^"]+)"/i', $seccion[0], $prompts);
+        foreach (self::archivos($modulo) as $archivo) {
+            $html = file_get_contents($archivo);
+            $patron = '/<section\b(?=[^>]*\bid="'.preg_quote($pagina, '/').'"[^>]*>).*?<\/section>/s';
+            if (preg_match($patron, $html, $seccion)) {
+                preg_match_all('/<pre\b[^>]*\bdata-prompt="([^"]+)"/i', $seccion[0], $prompts);
 
-        return $prompts[1];
+                return $prompts[1];
+            }
+        }
+
+        return [];
+    }
+
+    /** @return list<string> */
+    private static function archivos(string $modulo): array
+    {
+        $archivos = [resource_path('site/'.$modulo.'.html')];
+        if ($modulo === 'contabilidad') {
+            $archivos[] = resource_path('site/crear-planilla.html');
+        }
+
+        return $archivos;
     }
 
     /** @return array<string, array{version: int, contenido: array}> */

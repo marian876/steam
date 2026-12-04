@@ -16,7 +16,7 @@ class ModulosTest extends TestCase
 
     public function test_cada_modulo_expone_sus_prompts_y_ediciones(): void
     {
-        foreach (['contabilidad' => 1, 'marketing' => 10, 'business-administration' => 12, 'economics' => 12] as $pagina => $total) {
+        foreach (['contabilidad' => 2, 'marketing' => 10, 'business-administration' => 12, 'economics' => 12] as $pagina => $total) {
             $this->assertCount($total, PromptsSitioWeb::de($pagina)->originales());
         }
         $docente = User::factory()->create(['rol' => User::ROL_DOCENTE]);

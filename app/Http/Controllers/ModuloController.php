@@ -24,7 +24,9 @@ class ModuloController extends Controller
 
     public function crearPlanilla()
     {
-        return $this->responderGuia('contabilidad', file_get_contents(resource_path('site/crear-planilla.html')), false);
+        $html = file_get_contents(resource_path('site/crear-planilla.html'));
+
+        return $this->responderGuia('contabilidad', PromptsSitioWeb::de('contabilidad')->conCambios($html), false);
     }
 
     private function responderGuia(string $pagina, string $html, bool $incluirMateriales = true)

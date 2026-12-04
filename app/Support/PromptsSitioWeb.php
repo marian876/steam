@@ -113,32 +113,38 @@ class PromptsSitioWeb
      */
     public function originales(): array
     {
-        $html = file_get_contents($this->archivo());
-        $paginas = self::paginas($html);
         $prompts = [];
+        $archivos = [$this->archivo()];
+        if ($this->pagina === 'contabilidad') {
+            $archivos[] = resource_path('site/crear-planilla.html');
+        }
 
-        preg_match_all('/<pre'.self::ATRIBUTOS.'\s*>(.*?)<\/pre>/s', $html, $pres, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
+        foreach ($archivos as $archivo) {
+            $html = file_get_contents($archivo);
+            $paginas = self::paginas($html);
+            preg_match_all('/<pre'.self::ATRIBUTOS.'\s*>(.*?)<\/pre>/s', $html, $pres, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
 
-        foreach ($pres as $pre) {
-            $atributos = $pre[1][0];
-            if (! preg_match('/\sdata-prompt="([^"]+)"/', $atributos, $m)) {
-                continue;
+            foreach ($pres as $pre) {
+                $atributos = $pre[1][0];
+                if (! preg_match('/\sdata-prompt="([^"]+)"/', $atributos, $m)) {
+                    continue;
+                }
+                $clave = $m[1];
+
+                // La sección que contiene el prompt
+                preg_match_all('/<section class="pantalla[^"]*" id="([^"]+)"/', substr($html, 0, $pre[0][1]), $secciones);
+                $seccion = end($secciones[1]) ?: '';
+
+                $texto = preg_match('/\sdata-plantilla="([^"]*)"/', $atributos, $p) ? $p[1] : $pre[2][0];
+
+                $prompts[$clave] = [
+                    'clave' => $clave,
+                    'pagina' => $paginas[$seccion] ?? $seccion,
+                    'titulo' => self::textoPlano(self::interior($html, 'span', 'data-prompt-titulo', $clave)),
+                    'descripcion' => self::textoPlano(self::interior($html, 'p', 'data-prompt-desc', $clave)),
+                    'texto' => self::decodificar($texto),
+                ];
             }
-            $clave = $m[1];
-
-            // La sección que contiene el prompt
-            preg_match_all('/<section class="pantalla[^"]*" id="([^"]+)"/', substr($html, 0, $pre[0][1]), $secciones);
-            $seccion = end($secciones[1]) ?: '';
-
-            $texto = preg_match('/\sdata-plantilla="([^"]*)"/', $atributos, $p) ? $p[1] : $pre[2][0];
-
-            $prompts[$clave] = [
-                'clave' => $clave,
-                'pagina' => $paginas[$seccion] ?? $seccion,
-                'titulo' => self::textoPlano(self::interior($html, 'span', 'data-prompt-titulo', $clave)),
-                'descripcion' => self::textoPlano(self::interior($html, 'p', 'data-prompt-desc', $clave)),
-                'texto' => self::decodificar($texto),
-            ];
         }
 
         return $prompts;
@@ -190,8 +196,11 @@ class PromptsSitioWeb
     /** HTML de la página con los prompts editados en el panel. */
     public function html(): string
     {
-        $html = file_get_contents($this->archivo());
+        return $this->conCambios(file_get_contents($this->archivo()));
+    }
 
+    public function conCambios(string $html): string
+    {
         foreach ($this->cambios() as $clave => $cambio) {
             $html = self::aplicar($html, $clave, $cambio);
         }
@@ -242,7 +251,7 @@ class PromptsSitioWeb
         preg_match("/var ordenEtapas = \[([^\]]*)\]/", $html, $orden);
         $orden = isset($orden[1]) ? array_map(fn ($s) => trim($s, " '\""), explode(',', $orden[1])) : [];
 
-        $secciones = array_values(array_filter($secciones, fn ($s) => $s[1] !== 'inicio'));
+        $secciones = array_values(array_filter($secciones, fn ($s) => ! in_array($s[1], ['inicio', 'planilla-inicio'], true)));
         if ($orden) {
             usort($secciones, fn ($a, $b) => array_search($a[1], $orden) <=> array_search($b[1], $orden));
         }

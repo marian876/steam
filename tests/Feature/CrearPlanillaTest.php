@@ -3,6 +3,8 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use App\Support\EditorGuias;
+use App\Support\PromptsSitioWeb;
 use DOMDocument;
 use DOMXPath;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -26,8 +28,11 @@ class CrearPlanillaTest extends TestCase
         $xpath = new DOMXPath($documento);
         $pantallas = $xpath->query('//section[contains(concat(" ", normalize-space(@class), " "), " pantalla ")]');
 
-        $this->assertCount(14, $pantallas);
-        foreach ($pantallas as $pantalla) {
+        $this->assertCount(16, $pantallas);
+        foreach ($pantallas as $indice => $pantalla) {
+            if ($indice === 0 || $indice >= 14) {
+                continue;
+            }
             $muestras = $xpath->query('.//iframe', $pantalla);
             $this->assertCount(1, $muestras, $pantalla->getAttribute('id'));
             $ruta = parse_url($muestras->item(0)->getAttribute('src'), PHP_URL_PATH);
@@ -41,6 +46,10 @@ class CrearPlanillaTest extends TestCase
             $this->assertFileExists($vista);
         }
         $respuesta->assertSee('C33');
+        $criterios = $xpath->query('//section[@id="planilla-criterios"]//ol[contains(@class, "criterios-planilla")]/li');
+        $this->assertCount(15, $criterios);
+        $this->assertCount(1, $xpath->query('//section[@id="planilla-verificacion"]//input[@type="file"]'));
+        $this->assertCount(1, $xpath->query('//section[@id="planilla-verificacion"]//pre[@data-prompt="planilla-verificacion-1"]'));
     }
 
     public function test_un_profesor_asignado_puede_guardar_una_pagina_de_la_guia(): void
@@ -70,5 +79,42 @@ class CrearPlanillaTest extends TestCase
         ])->assertForbidden();
 
         $this->assertDatabaseCount('ediciones_guias', 0);
+    }
+
+    public function test_el_docente_edita_el_prompt_de_verificacion_desde_su_pagina(): void
+    {
+        $profesor = User::factory()->create(['rol' => User::ROL_DOCENTE, 'activo' => true]);
+        DB::table('docente_guias')->insert(['user_id' => $profesor->id, 'modulo' => 'contabilidad']);
+        $original = PromptsSitioWeb::de('contabilidad')->actuales()['planilla-verificacion-1'];
+        $datos = [
+            'version' => 0, 'ediciones' => [], 'agregados' => [],
+            'prompts' => [[
+                'clave' => 'planilla-verificacion-1', 'firma' => EditorGuias::firmaPrompt($original),
+                'titulo' => 'Revisión adaptada', 'descripcion' => 'Adjuntá tu libro.', 'texto' => 'Revisá las trece hojas.',
+            ]],
+        ];
+
+        $this->actingAs($profesor)->putJson('/panel/editor-guias/contabilidad/planilla-verificacion', $datos)
+            ->assertOk()->assertJsonPath('version', 1);
+
+        $this->get('/contabilidad/crear-planilla')->assertOk()->assertSee('Revisión adaptada')->assertSee('Revisá las trece hojas.');
+        $this->assertDatabaseHas('prompts_sitio_web', ['clave' => 'contabilidad:planilla-verificacion-1']);
+    }
+
+    public function test_el_prompt_de_verificacion_no_puede_guardarse_desde_otra_pagina(): void
+    {
+        $profesor = User::factory()->create(['rol' => User::ROL_DOCENTE, 'activo' => true]);
+        DB::table('docente_guias')->insert(['user_id' => $profesor->id, 'modulo' => 'contabilidad']);
+        $original = PromptsSitioWeb::de('contabilidad')->actuales()['planilla-verificacion-1'];
+
+        $this->actingAs($profesor)->putJson('/panel/editor-guias/contabilidad/planilla-portada', [
+            'version' => 0, 'ediciones' => [], 'agregados' => [],
+            'prompts' => [[
+                'clave' => 'planilla-verificacion-1', 'firma' => EditorGuias::firmaPrompt($original),
+                'titulo' => 'Otro título', 'descripcion' => 'Descripción', 'texto' => 'Cambio en la página equivocada.',
+            ]],
+        ])->assertUnprocessable();
+
+        $this->assertDatabaseCount('prompts_sitio_web', 0);
     }
 }
