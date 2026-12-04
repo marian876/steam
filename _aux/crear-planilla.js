@@ -9,6 +9,15 @@
   var index = document.getElementById('indice');
   var menu = document.getElementById('tb-menu');
   var current = 0;
+  var checklist = document.querySelector('.criterios-check');
+  if (checklist) {
+    checklist.addEventListener('change', function () {
+      var completed = Array.from(checklist.children).filter(function (item) {
+        return !item.querySelector('input:not(:checked)');
+      }).length;
+      document.getElementById('planilla-autoevaluacion-puntaje').textContent = completed + ' / ' + checklist.children.length;
+    });
+  }
 
   index.innerHTML = screens.map(function (screen, number) {
     var label = number === 0 ? '•' : String(number).padStart(2, '0');

@@ -318,3 +318,37 @@
     grid-column: 2;
   }
 }
+.autoevaluacion-resumen {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.criterios-check > li > fieldset {
+  grid-column: 2 / -1;
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  margin: 8px 0 0;
+}
+.criterios-check label {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 7px 0;
+  cursor: pointer;
+}
+.criterios-check input {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  margin-top: 3px;
+  accent-color: var(--verde);
+}
+.criterios-check .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
