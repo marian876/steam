@@ -109,4 +109,16 @@ class User extends Authenticatable
             default => null,
         };
     }
+
+    /** Curso de acá que corresponde al de EduMeg ("2A BATAN" es "2do BATAN A"), o null si no hay. */
+    public static function cursoSegunEdumeg(?string $curso): ?string
+    {
+        if (! preg_match('/^([23])([ABC])(?:\s+BATAN)?$/iu', trim((string) $curso), $m)) {
+            return null;
+        }
+
+        $nombre = ($m[1] === '2' ? '2do' : '3ro').' BATAN '.strtoupper($m[2]);
+
+        return in_array($nombre, self::CURSOS, true) ? $nombre : null;
+    }
 }
