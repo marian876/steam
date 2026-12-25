@@ -1,7 +1,6 @@
 <?php
 
 use App\Http\Controllers\AulaController;
-use App\Http\Controllers\Auth\EdumegController;
 use App\Http\Controllers\Auth\RegistroController;
 use App\Http\Controllers\Auth\SesionController;
 use App\Http\Controllers\EditorGuiasController;
@@ -168,8 +167,6 @@ Route::middleware('guest')->group(function () {
     Route::post('/registro', [RegistroController::class, 'registrar'])->middleware('throttle:acceso-cuenta');
     Route::get('/ingresar', [SesionController::class, 'mostrar'])->name('login');
     Route::post('/ingresar', [SesionController::class, 'ingresar'])->middleware('throttle:acceso-cuenta');
-    Route::get('/ingresar/edumeg', [EdumegController::class, 'ir']);
-    Route::get('/ingresar/edumeg/volver', [EdumegController::class, 'volver'])->middleware('throttle:60,1');
 });
 
 Route::post('/salir', [SesionController::class, 'salir'])->middleware('auth');
