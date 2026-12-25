@@ -13,11 +13,6 @@
   </div>
   @endif
 
-  @if(\App\Support\Edumeg::activo())
-  <a class="boton btn-p" href="/ingresar/edumeg" style="display:block;text-align:center">Ingresar con EduMeg</a>
-  <p class="ayuda" style="margin:10px 0 20px">Alumnos: usen su cuenta de EduMeg. También pueden ingresar con la cuenta de este sitio:</p>
-  @endif
-
   <form method="POST" action="/ingresar">
     @csrf
     <div class="campo">

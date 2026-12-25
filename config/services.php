@@ -35,7 +35,7 @@ return [
         ],
     ],
 
-    // Ingreso de alumnos con EduMeg. La clave la escribe bin/sitio_clave.php de EduMeg.
+    // Los alumnos ingresan con su cuenta de EduMeg. La clave la escribe bin/sitio_clave.php de EduMeg.
     'edumeg' => [
         'url' => env('EDUMEG_URL', 'https://edumeg.proyectosmeg.es'),
         'clave' => env('EDUMEG_SITE_KEY'),

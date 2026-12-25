@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Support\Edumeg;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
@@ -21,13 +22,20 @@ class SesionController extends Controller
             'password' => ['required', 'string'],
         ]);
 
-        if (! Auth::attempt(
-            ['email' => strtolower($datos['email']), 'password' => $datos['password']],
-            $request->boolean('recordarme')
-        )) {
-            throw ValidationException::withMessages([
-                'email' => 'El correo o la contraseña no coinciden.',
-            ]);
+        $correo = strtolower($datos['email']);
+        $recordar = $request->boolean('recordarme');
+
+        if (! Auth::attempt(['email' => $correo, 'password' => $datos['password']], $recordar)) {
+            // No es la contraseña de este sitio: puede ser la de su cuenta de EduMeg.
+            $usuario = Edumeg::usuario($correo, $datos['password'], $request->ip());
+
+            if ($usuario === null) {
+                throw ValidationException::withMessages([
+                    'email' => 'El correo o la contraseña no coinciden.',
+                ]);
+            }
+
+            Auth::login($usuario, $recordar);
         }
 
         $request->session()->regenerate();
